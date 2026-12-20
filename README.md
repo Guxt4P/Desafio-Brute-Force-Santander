@@ -1,102 +1,253 @@
-# Simulação de Ataques de Força Bruta com Kali Linux e Medusa
+Starting enum4linux v0.9.1 (http://labs.portcullis.co.uk/application/enum4linux/)
 
-Projeto de estudo baseado no desafio do Bootcamp Santander – Cibersegurança do Zero à Prática (DIO). O laboratório aborda reconhecimento, enumeração e testes controlados de autenticação em serviços FTP, aplicação web DVWA e SMB.
+========================================= Target Information =========================================
 
-> **Aviso ético:** execute os procedimentos somente em máquinas virtuais próprias, isoladas e com autorização explícita. Não utilize os comandos contra endereços, contas ou serviços de terceiros.
+Target ........... 192.168.56.102
+RID Range ........ 500-550,1000-1050
+Username ......... ''
+Password ......... ''
+Known Usernames .. administrator, guest, krbtgt, domain admins, root, bin, none
 
-## Objetivos
 
-- Preparar um laboratório isolado com Kali Linux e Metasploitable 2.
-- Identificar serviços expostos com Nmap.
-- Entender Brute Force e Password Spraying.
-- Criar pequenas wordlists para fins didáticos.
-- Estudar enumeração SMB com Enum4linux e validação com SMBClient.
-- Documentar resultados e propor medidas de mitigação.
+=========================== Enumerating Workgroup/Domain on 192.168.56.102 ===========================
 
-## Ambiente de laboratório
+[+] Got domain/workgroup name: WORKGROUP
 
-| Componente | Configuração |
-|---|---|
-| Máquina atacante | Kali Linux |
-| Máquina vulnerável | Metasploitable 2 |
-| Virtualização | Oracle VirtualBox |
-| Rede | Host-Only / rede isolada |
-| Ferramentas | Nmap, Medusa, Enum4linux, SMBClient, cliente FTP |
-| Alvo | IP privado da VM vulnerável |
 
-**Importante:** descubra o IP real da sua VM no seu laboratório. Nos exemplos, substitua `IP_DO_ALVO` pelo endereço privado da máquina Metasploitable 2. Não presuma que o IP de outro tutorial será o mesmo.
+================================ Nbtstat Information for 192.168.56.102 ================================
 
-## Estrutura do repositório
+Looking up status of 192.168.56.102
+    METASPLOITABLE  <00> -         B <ACTIVE>  Workstation Service
+    METASPLOITABLE  <03> -         B <ACTIVE>  Messenger Service
+    METASPLOITABLE  <20> -         B <ACTIVE>  File Server Service
+    ..__MSBROWSE__. <01> - <GROUP> B <ACTIVE>  Master Browser
+    WORKGROUP       <00> - <GROUP> B <ACTIVE>  Domain/Workgroup Name
+    WORKGROUP       <1d> -         B <ACTIVE>  Master Browser
+    WORKGROUP       <1e> - <GROUP> B <ACTIVE>  Browser Service Elections
 
-```text
-Desafio-Brute-Force-Santander-DIO/
-├── images/
-│   └── README.md
-├── outputs/
-│   └── README.md
-├── wordlists/
-│   ├── user.txt
-│   ├── pass.txt
-│   ├── smb_user.txt
-│   └── senhas_spray.txt
-├── docs/
-│   ├── 01-ambiente-e-reconhecimento.md
-│   ├── 02-ftp-medusa.md
-│   ├── 03-dvwa.md
-│   ├── 04-smb-enumeracao-e-spraying.md
-│   └── 05-analise-e-mitigacao.md
-└── README.md
-```
+    MAC Address = 00-00-00-00-00-00
 
-## 1. Preparação e reconhecimento
 
-Configure as duas VMs em uma rede Host-Only. Confirme que o Kali alcança somente o alvo de laboratório. Consulte `docs/01-ambiente-e-reconhecimento.md`.
+===================================== Session Check on 192.168.56.102 ==================================
 
-Exemplo de reconhecimento, após definir o IP privado do alvo:
+[+] Server 192.168.56.102 allows sessions using username '', password ''
 
-```bash
-nmap -sV -sC -oN outputs/nmap-inicial.txt IP_DO_ALVO
-```
 
-## 2. Cenário FTP
+================================ Getting domain SID for 192.168.56.102 ================================
 
-O roteiro de FTP está em `docs/02-ftp-medusa.md`. As wordlists pequenas deste repositório são exemplos didáticos. Ajuste-as somente para as contas de teste existentes no seu laboratório.
+Domain Name: WORKGROUP
+Domain Sid: [REDACTED]
 
-Exemplo de execução restrita ao laboratório:
+[+] Can't determine if host is part of domain or is a workgroup
 
-```bash
-medusa -h IP_DO_ALVO -U wordlists/user.txt -P wordlists/pass.txt -M ftp -t 1 -f
-```
 
-Depois, valide manualmente a credencial de laboratório identificada. Registre a saída real e não copie resultados de terceiros como se fossem seus.
+==================================== OS information on 192.168.56.102 ==================================
 
-## 3. Cenário Web – DVWA
+[E] Can't get OS info with smbclient
 
-O roteiro está em `docs/03-dvwa.md`. A DVWA deve estar instalada no ambiente vulnerável e acessível somente pela rede isolada. Documente o nível de segurança selecionado, os parâmetros do formulário e a evidência de autenticação.
+[+] Got OS info for 192.168.56.102 from srvinfo:
+    METASPLOITABLE Wk Sv PrQ Unx NT SNT metasploitable server (Samba 3.0.20-Debian)
+    platform_id     : 500
+    os version      : 4.9
+    server type     : 0x9a03
 
-## 4. Cenário SMB
 
-O roteiro está em `docs/04-smb-enumeracao-e-spraying.md`. Inclui enumeração com Enum4linux, análise dos compartilhamentos e verificação com SMBClient. O Password Spraying deve ser demonstrado apenas com uma senha de teste e poucas contas controladas, respeitando o escopo do laboratório.
+====================================== Users on 192.168.56.102 ==========================================
 
-## 5. Evidências e resultados
+index: 0x1 RID: 0x3f2 acb: 0x00000011 Account: games      Name: games      Desc: (null)
+index: 0x2 RID: 0x1f5 acb: 0x00000011 Account: nobody     Name: nobody     Desc: (null)
+index: 0x3 RID: 0x4ba acb: 0x00000011 Account: bind       Name: (null)      Desc: (null)
+index: 0x4 RID: 0x402 acb: 0x00000011 Account: proxy      Name: proxy      Desc: (null)
+index: 0x5 RID: 0x4b4 acb: 0x00000011 Account: syslog     Name: (null)      Desc: (null)
+index: 0x6 RID: 0xbba acb: 0x00000010 Account: user       Name: just a user,111,, Desc: (null)
+index: 0x7 RID: 0x42a acb: 0x00000011 Account: www-data   Name: www-data   Desc: (null)
+index: 0x8 RID: 0x3e8 acb: 0x00000011 Account: root       Name: root       Desc: (null)
+index: 0x9 RID: 0x3fa acb: 0x00000011 Account: news       Name: news       Desc: (null)
+index: 0xa RID: 0x4c0 acb: 0x00000011 Account: postgres   Name: PostgreSQL administrator,,, Desc: (null)
+index: 0xb RID: 0x3ec acb: 0x00000011 Account: bin        Name: bin        Desc: (null)
+index: 0xc RID: 0x3f8 acb: 0x00000011 Account: mail       Name: mail       Desc: (null)
+index: 0xd RID: 0x4c6 acb: 0x00000011 Account: distccd    Name: (null)      Desc: (null)
+index: 0xe RID: 0x4ca acb: 0x00000011 Account: proftpd    Name: (null)      Desc: (null)
+index: 0xf RID: 0x4b2 acb: 0x00000011 Account: dhcp       Name: (null)      Desc: (null)
+index: 0x10 RID: 0x3ea acb: 0x00000011 Account: daemon     Name: daemon     Desc: (null)
+index: 0x11 RID: 0x4b8 acb: 0x00000011 Account: sshd       Name: (null)      Desc: (null)
+index: 0x12 RID: 0x3f4 acb: 0x00000011 Account: man        Name: man        Desc: (null)
+index: 0x13 RID: 0x3f6 acb: 0x00000011 Account: lp         Name: lp         Desc: (null)
+index: 0x14 RID: 0x4c2 acb: 0x00000011 Account: mysql      Name: MySQL Server,,, Desc: (null)
+index: 0x15 RID: 0x43a acb: 0x00000011 Account: gnats      Name: Gnats Bug-Reporting System (admin) Desc: (null)
+index: 0x16 RID: 0x4b0 acb: 0x00000011 Account: libuuid    Name: (null)      Desc: (null)
+index: 0x17 RID: 0x42c acb: 0x00000011 Account: backup     Name: backup     Desc: (null)
+index: 0x18 RID: 0xbb8 acb: 0x00000010 Account: msfadmin   Name: msfadmin,,, Desc: (null)
+index: 0x19 RID: 0x4c8 acb: 0x00000011 Account: telnetd    Name: (null)      Desc: (null)
+index: 0x1a RID: 0x3ee acb: 0x00000011 Account: sys        Name: sys        Desc: (null)
+index: 0x1b RID: 0x4b6 acb: 0x00000011 Account: klog       Name: (null)      Desc: (null)
+index: 0x1c RID: 0x4bc acb: 0x00000011 Account: postfix    Name: (null)      Desc: (null)
+index: 0x1d RID: 0xbbc acb: 0x00000011 Account: service    Name: ,,,        Desc: (null)
+index: 0x1e RID: 0x434 acb: 0x00000011 Account: list       Name: Mailing List Manager Desc: (null)
+index: 0x1f RID: 0x436 acb: 0x00000011 Account: irc        Name: ircd       Desc: (null)
+index: 0x20 RID: 0x4be acb: 0x00000011 Account: ftp        Name: (null)      Desc: (null)
+index: 0x21 RID: 0x4c4 acb: 0x00000011 Account: tomcat55   Name: (null)      Desc: (null)
+index: 0x22 RID: 0x3f0 acb: 0x00000011 Account: sync       Name: sync       Desc: (null)
+index: 0x23 RID: 0x3fc acb: 0x00000011 Account: uucp       Name: uucp       Desc: (null)
 
-- Coloque capturas de tela próprias em `images/`.
-- Salve saídas reais dos comandos em `outputs/`.
-- Remova senhas pessoais, tokens e dados que não devam ser publicados.
-- Não declare uma autenticação como bem-sucedida sem ter observado e registrado a resposta.
-- Se uma etapa não foi executada, marque-a como **não executada**.
+user:[games] rid:[0x3f2]
+user:[nobody] rid:[0x1f5]
+user:[bind] rid:[0x4ba]
+user:[proxy] rid:[0x402]
+user:[syslog] rid:[0x4b4]
+user:[user] rid:[0xbba]
+user:[www-data] rid:[0x42a]
+user:[root] rid:[0x3e8]
+user:[news] rid:[0x3fa]
+user:[postgres] rid:[0x4c0]
+user:[bin] rid:[0x3ec]
+user:[mail] rid:[0x3f8]
+user:[distccd] rid:[0x4c6]
+user:[proftpd] rid:[0x4ca]
+user:[dhcp] rid:[0x4b2]
+user:[daemon] rid:[0x3ea]
+user:[sshd] rid:[0x4b8]
+user:[man] rid:[0x3f4]
+user:[lp] rid:[0x3f6]
+user:[mysql] rid:[0x4c2]
+user:[gnats] rid:[0x43a]
+user:[libuuid] rid:[0x4b0]
+user:[backup] rid:[0x42c]
+user:[msfadmin] rid:[0xbb8]
+user:[telnetd] rid:[0x4c8]
+user:[sys] rid:[0x3ee]
+user:[klog] rid:[0x4b6]
+user:[postfix] rid:[0x4bc]
+user:[service] rid:[0xbbc]
+user:[list] rid:[0x434]
+user:[irc] rid:[0x436]
+user:[ftp] rid:[0x4be]
+user:[tomcat55] rid:[0x4c4]
+user:[sync] rid:[0x3f0]
+user:[uucp] rid:[0x3fc]
 
-Os diretórios `images/` e `outputs/` contêm instruções para adicionar suas evidências. Não há resultados fictícios neste projeto.
 
-## Conclusão
+================================ Share Enumeration on 192.168.56.102 ====================================
 
-O laboratório demonstra por que serviços expostos, credenciais fracas, enumeração excessiva e ausência de limitação de tentativas aumentam o risco de comprometimento. A prática deve ser acompanhada de controles defensivos, como senhas fortes, MFA, limitação de tentativas, atualização de serviços, segmentação de rede e monitoramento de logs.
+    Sharename       Type      Comment
+    ---------       ----      -------
+    print$          Disk      Printer Drivers
+    tmp             Disk      oh noes!
+    opt             Disk
+    IPC$            IPC       IPC Service (metasploitable server (Samba 3.0.20-Debian))
+    ADMIN$          IPC       IPC Service (metasploitable server (Samba 3.0.20-Debian))
 
-## Referências
+Reconnecting with SMB1 for workgroup listing.
 
-- Repositório de referência do desafio: https://github.com/ErickWL/Cybersecurity-Bootcamp-Santander-DIO-Desafio-Brute-force
-- Medusa: https://github.com/jmk-foofus/medusa
-- Nmap Reference Guide: https://nmap.org/book/man.html
-- DVWA: https://github.com/digininja/DVWA
-- Metasploitable 2: https://docs.rapid7.com/metasploit/metasploitable-2/
-- Enum4linux: https://github.com/CiscoCXSecurity/enum4linux
+    Server               Comment
+    ---------            -------
+    Workgroup            Master
+    ---------            -------
+    WORKGROUP            METASPLOITABLE
+
+[+] Attempting to map shares on 192.168.56.102
+
+//192.168.56.102/print$    Mapping: DENIED    Listing: N/A    Writing: N/A
+//192.168.56.102/tmp       Mapping: OK       Listing: OK     Writing: N/A
+//192.168.56.102/opt       Mapping: DENIED    Listing: N/A    Writing: N/A
+
+[E] Can't understand response:
+NT_STATUS_NETWORK_ACCESS_DENIED listing \*
+//192.168.56.102/IPC$      Mapping: N/A      Listing: N/A    Writing: N/A
+//192.168.56.102/ADMIN$    Mapping: DENIED   Listing: N/A    Writing: N/A
+
+
+=========================== Password Policy Information for 192.168.56.102 ===========================
+
+[+] Attaching to 192.168.56.102 using a NULL share
+
+[+] Trying protocol 139/SMB...
+
+[+] Found domain(s):
+    [+] METASPLOITABLE
+    [+] Builtin
+
+[+] Password Info for Domain: METASPLOITABLE
+
+    [+] Minimum password length: 5
+    [+] Password history length: None
+    [+] Maximum password age: Not Set
+    [+] Password Complexity Flags: 000000
+
+        [+] Domain Refuse Password Change: 0
+        [+] Domain Password Store Cleartext: 0
+        [+] Domain Password Lockout Admins: 0
+        [+] Domain Password No Clear Change: 0
+        [+] Domain Password No Anon Change: 0
+        [+] Domain Password Complex: 0
+
+    [+] Minimum password age: None
+    [+] Reset Account Lockout Counter: 30 minutes
+    [+] Locked Account Duration: 30 minutes
+    [+] Account Lockout Threshold: None
+    [+] Forced Log off Time: Not Set
+
+[+] Retrieved partial password policy with rpcclient:
+    Password Complexity: Disabled
+    Minimum Password Length: 0
+
+
+====================================== Groups on 192.168.56.102 =========================================
+
+[+] Getting builtin groups:
+[+] Getting builtin group memberships:
+[+] Getting local groups:
+[+] Getting local group memberships:
+[+] Getting domain groups:
+[+] Getting domain group memberships:
+
+
+================= Users on 192.168.56.102 via RID cycling (RIDS: 500-550,1000-1050) ===================
+
+[I] Found new SID: [REDACTED]
+
+[+] Enumerating users using SID [REDACTED] and logon username '', password ''
+
+[REDACTED]-500 METASPLOITABLE\\Administrator (Local User)
+[REDACTED]-501 METASPLOITABLE\\nobody (Local User)
+[REDACTED]-512 METASPLOITABLE\\Domain Admins (Domain Group)
+[REDACTED]-513 METASPLOITABLE\\Domain Users (Domain Group)
+[REDACTED]-514 METASPLOITABLE\\Domain Guests (Domain Group)
+[REDACTED]-1000 METASPLOITABLE\\root (Local User)
+[REDACTED]-1001 METASPLOITABLE\\root (Domain Group)
+[REDACTED]-1002 METASPLOITABLE\\daemon (Local User)
+[REDACTED]-1003 METASPLOITABLE\\daemon (Domain Group)
+[REDACTED]-1004 METASPLOITABLE\\bin (Local User)
+[REDACTED]-1005 METASPLOITABLE\\bin (Domain Group)
+[REDACTED]-1006 METASPLOITABLE\\sys (Local User)
+[REDACTED]-1007 METASPLOITABLE\\sys (Domain Group)
+[REDACTED]-1008 METASPLOITABLE\\sync (Local User)
+[REDACTED]-1009 METASPLOITABLE\\adm (Domain Group)
+[REDACTED]-1010 METASPLOITABLE\\games (Local User)
+[REDACTED]-1011 METASPLOITABLE\\tty (Domain Group)
+[REDACTED]-1012 METASPLOITABLE\\man (Local User)
+[REDACTED]-1013 METASPLOITABLE\\disk (Domain Group)
+[REDACTED]-1014 METASPLOITABLE\\lp (Local User)
+[REDACTED]-1015 METASPLOITABLE\\lp (Domain Group)
+[REDACTED]-1016 METASPLOITABLE\\mail (Local User)
+[REDACTED]-1017 METASPLOITABLE\\mail (Domain Group)
+[REDACTED]-1018 METASPLOITABLE\\news (Local User)
+[REDACTED]-1019 METASPLOITABLE\\news (Domain Group)
+[REDACTED]-1020 METASPLOITABLE\\uucp (Local User)
+[REDACTED]-1021 METASPLOITABLE\\uucp (Domain Group)
+[REDACTED]-1025 METASPLOITABLE\\man (Domain Group)
+[REDACTED]-1026 METASPLOITABLE\\proxy (Local User)
+[REDACTED]-1027 METASPLOITABLE\\proxy (Domain Group)
+[REDACTED]-1031 METASPLOITABLE\\kmem (Domain Group)
+[REDACTED]-1041 METASPLOITABLE\\dialout (Domain Group)
+[REDACTED]-1043 METASPLOITABLE\\fax (Domain Group)
+[REDACTED]-1045 METASPLOITABLE\\voice (Domain Group)
+[REDACTED]-1049 METASPLOITABLE\\cdrom (Domain Group)
+
+
+================================ Getting printer info for 192.168.56.102 =================================
+
+No printers returned.
+
+
+enum4linux complete
